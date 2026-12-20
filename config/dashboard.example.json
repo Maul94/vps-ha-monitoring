@@ -1,0 +1,143 @@
+{
+  "title": "VPS HA Command Center",
+  "mode": "active_passive",
+  "timezone": "UTC",
+  "timezone_label": "UTC",
+  "healthz_enabled": true,
+  "healthz_public": false,
+  "refresh": {
+    "metrics_interval_sec": 10,
+    "apps_interval_sec": 60,
+    "restic_interval_sec": 1800,
+    "history_points": 60,
+    "ui_default_ms": 10000
+  },
+  "nodes": {
+    "primary": {
+      "label": "VPS Primary",
+      "public_ip": "203.0.113.10",
+      "private_ip": "10.99.0.1",
+      "agent_url": "http://10.99.0.1:9101/metrics",
+      "description": "Active production node",
+      "role": "primary",
+      "services": [
+        "docker",
+        "mariadb",
+        "lsyncd",
+        "wg-quick@wg0",
+        "fail2ban",
+        "cron"
+      ],
+      "wireguard_interface": "wg0",
+      "fence_file": "/etc/vps-ha/FENCED_BY_STANDBY",
+      "lsyncd_log": "/var/log/lsyncd.log",
+      "backup_fallback_marker": "vps-backup-fallback"
+    },
+    "standby": {
+      "label": "VPS Standby",
+      "public_ip": "203.0.113.20",
+      "private_ip": "10.99.0.2",
+      "description": "Standby HA node & monitoring hub",
+      "role": "standby",
+      "services": [
+        "docker",
+        "mariadb",
+        "vps-ha-monitor.timer",
+        "wg-quick@wg0",
+        "fail2ban",
+        "cron",
+        "nginx"
+      ],
+      "wireguard_interface": "wg0"
+    }
+  },
+  "features": {
+    "enable_ha_monitor": true,
+    "enable_mariadb": true,
+    "enable_postgres": true,
+    "enable_lsyncd": true,
+    "enable_docker": true,
+    "enable_restic": true,
+    "enable_wireguard": true
+  },
+  "database": {
+    "mariadb_command": "mariadb",
+    "postgres_mode": "docker",
+    "postgres_container": "central-postgres",
+    "postgres_user": "postgres",
+    "postgres_command": "psql"
+  },
+  "paths": {
+    "ha_state_file": "/var/lib/vps-ha/state",
+    "ha_health_file": "/run/vps-ha-health.json",
+    "ha_log_file": "/var/log/vps-ha.log",
+    "ha_log_tail_lines": 25,
+    "backup_log_file": "/var/log/vps-ha-backup.log",
+    "backup_done_keyword": "BACKUP OK",
+    "backup_error_keywords": [
+      "FAILED",
+      "ERROR:"
+    ],
+    "backup_primary_schedule": "02:00",
+    "backup_fallback_schedule": "03:30",
+    "restic_repo": "rclone:gdrive:VPS_HA_Backup/restic-repo",
+    "restic_password_file": "/etc/restic/repo.pass",
+    "rclone_config": "/etc/restic/rclone.conf",
+    "restic_max_snapshots": 10,
+    "restic_no_cache": false,
+    "disk_mount": "/"
+  },
+  "domains": [
+    {
+      "label": "Primary Web App",
+      "domain": "app.example.com",
+      "path": "/health",
+      "group": "prod"
+    },
+    {
+      "label": "API Service",
+      "domain": "api.example.com",
+      "path": "/",
+      "group": "prod"
+    },
+    {
+      "label": "Marketing Site",
+      "domain": "www.example.com",
+      "path": "/",
+      "group": "prod"
+    },
+    {
+      "label": "Reverse Proxy Admin",
+      "domain": "proxy.example.com",
+      "path": "/",
+      "group": "admin"
+    },
+    {
+      "label": "Container Panel",
+      "domain": "panel.example.com",
+      "path": "/",
+      "group": "admin"
+    }
+  ],
+  "ha_monitor": {
+    "failover_state_value": "ACTIVE_FAILOVER",
+    "default_state_value": "STANDBY",
+    "fail_threshold": 3,
+    "monitor_timer_unit": "vps-ha-monitor.timer",
+    "probe_primary_label": "Primary App",
+    "probe_secondary_label": "Host / Proxy"
+  },
+  "security": {
+    "rate_limit_max_fails": 15,
+    "rate_limit_window_sec": 300,
+    "trusted_proxy_cidrs": [
+      "127.0.0.1/32",
+      "::1/128",
+      "172.16.0.0/12"
+    ],
+    "ssl_warn_days": 30,
+    "ssl_crit_days": 14,
+    "request_timeout_sec": 6,
+    "agent_timeout_sec": 4
+  }
+}

@@ -1,0 +1,33 @@
+# Secrets & local configuration (NEVER commit)
+*.env
+!*.env.example
+*.pass
+*.key
+*.pem
+*.crt
+credentials*
+secrets*
+dashboard.json
+!dashboard.example.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Logs & temp files
+*.log
+*.bak
+*.tmp
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

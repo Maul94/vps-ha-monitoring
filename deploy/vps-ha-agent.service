@@ -1,0 +1,22 @@
+[Unit]
+Description=VPS HA Read-Only Metrics Agent (Private/VPN interface)
+After=network-online.target wg-quick@wg0.service docker.service
+Wants=network-online.target wg-quick@wg0.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/sbin/vps-ha-agent.py --env /etc/vps-ha/monitor.env --config /etc/vps-ha/dashboard.json
+Restart=always
+RestartSec=5
+MemoryMax=64M
+CPUQuota=15%
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/
+ProtectHome=read-only
+PrivateTmp=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
